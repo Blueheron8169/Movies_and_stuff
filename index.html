@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineCircle | The Online Movie Club</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #e50914; /* Cinematic Red */
+            --text-main: #ffffff;
+            --text-muted: #b3b3b3;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+        }
+
+        /* Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: var(--surface-color);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+        }
+
+        /* User Profile Area */
+        #user-profile {
+            display: none;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+        }
+
+        .logout-btn {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            color: white;
+            border-color: white;
+        }
+
+        /* Main Content Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Login Splash Screen */
+        #login-section {
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        #login-section h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        #login-section p {
+            color: var(--text-muted);
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .google-btn-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Dashboard (Hidden by default) */
+        #dashboard-section {
+            display: none;
+        }
+
+        /* Movie of the Week */
+        .movie-card {
+            display: flex;
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .movie-card img {
+            width: 300px;
+            object-fit: cover;
+        }
+
+        .movie-info {
+            padding: 30px;
+        }
+
+        .tag {
+            background-color: var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .movie-info h2 {
+            margin: 15px 0 10px 0;
+            font-size: 32px;
+        }
+
+        .movie-info p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Discussion Board */
+        .discussion-board {
+            background-color: var(--surface-color);
+            padding: 30px;
+            border-radius: 8px;
+        }
+
+        .discussion-board h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .comment-input-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .comment-input-area input {
+            flex: 1;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .comment-input-area button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .comment {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .comment img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .comment-content {
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1;
+        }
+
+        .comment-content strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">CineCircle</div>
+        
+        <div id="login-nav">
+            <div id="g_id_onload"
+                 data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+                 data-context="signin"
+                 data-ux_mode="popup"
+                 data-callback="handleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin"
+                 data-type="standard"
+                 data-shape="rectangular"
+                 data-theme="filled_black"
+                 data-text="signin_with"
+                 data-size="large"
+                 data-logo_alignment="left">
+            </div>
+        </div>
+
+        <div id="user-profile">
+            <span id="user-name"></span>
+            <img id="user-avatar" src="" alt="User Avatar">
+            <button class="logout-btn" onclick="handleSignOut()">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="login-section">
+            <h1>Welcome to the Club.</h1>
+            <p>Join the discussion on this week's featured film. Sign in to participate.</p>
+        </div>
+
+        <div id="dashboard-section">
+            
+            <div class="movie-card">
+                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Featured Movie">
+                <div class="movie-info">
+                    <span class="tag">Movie of the Week</span>
+                    <h2>Interstellar (2014)</h2>
+                    <p><strong>Director:</strong> Christopher Nolan</p>
+                    <p>A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival. This week, we are dissecting the scientific accuracy and the emotional core of Nolan's sci-fi epic.</p>
+                </div>
+            </div>
+
+            <div class="discussion-board">
+                <h3>Live Discussion</h3>
+                
+                <div class="comment-input-area">
+                    <input type="text" id="new-comment" placeholder="Share your thoughts on the movie...">
+                    <button onclick="postComment()">Post</button>
+                </div>
+
+                <div id="comments-container">
+                    <div class="comment">
+                        <img src="https://ui-avatars.com/api/?name=Sarah+J&background=random" alt="Avatar">
+                        <div class="comment-content">
+                            <strong>Sarah Jenkins</strong>
+                            The docking scene score by Hans Zimmer still gives me chills every single time.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store logged-in user data
+        let currentUser = null;
+
+        // Function to decode the JWT token returned by Google
+        function decodeJwtResponse(token) {
+            let base64Url = token.split('.')[1];
+            let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            let jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        }
+
+        // Callback function triggered after successful Google Sign-In
+        function handleCredentialResponse(response) {
+            // Decode the credentials to get user info
+            const responsePayload = decodeJwtResponse(response.credential);
+            
+            // Store user data
+            currentUser = {
+                name: responsePayload.name,
+                picture: responsePayload.picture
+            };
+
+            // Update UI
+            document.getElementById('user-name').innerText = currentUser.name;
+            document.getElementById('user-avatar').src = currentUser.picture;
+            
+            // Toggle visibility
+            document.getElementById('login-nav').style.display = 'none';
+            document.getElementById('login-section').style.display = 'none';
+            
+            document.getElementById('user-profile').style.display = 'flex';
+            document.getElementById('dashboard-section').style.display = 'block';
+        }
+
+        // Handle user sign out
+        function handleSignOut() {
+            currentUser = null;
+            
+            // Toggle visibility back to logged-out state
+            document.getElementById('user-profile').style.display = 'none';
+            document.getElementById('dashboard-section').style.display = 'none';
+            
+            document.getElementById('login-nav').style.display = 'block';
+            document.getElementById('login-section').style.display = 'block';
+            
+            // Reload Google Sign In button
+            google.accounts.id.prompt();
+        }
+
+        // Function to handle posting a new comment to the board
+        function postComment() {
+            const inputField = document.getElementById('new-comment');
+            const commentText = inputField.value.trim();
+
+            if (commentText === '') return; // Don't post empty comments
+
+            const commentsContainer = document.getElementById('comments-container');
+            
+            // Create new comment HTML structure
+            const newCommentHTML = `
+                <div class="comment">
+                    <img src="${currentUser.picture}" alt="Avatar">
+                    <div class="comment-content">
+                        <strong>${currentUser.name}</strong>
+                        ${commentText}
+                    </div>
+                </div>
+            `;
+
+            // Insert the new comment at the top of the discussion
+            commentsContainer.insertAdjacentHTML('afterbegin', newCommentHTML);
+            
+            // Clear the input field
+            inputField.value = '';
+        }
+        
+        // Add event listener to allow submitting comment with 'Enter' key
+        document.getElementById('new-comment').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                postComment();
+            }
+        });
+    </script>
+</body>
+</html>
